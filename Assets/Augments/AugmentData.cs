@@ -21,4 +21,24 @@ public abstract class AugmentData
     {
         await Task.CompletedTask;
     }
+
+    public virtual int CompararPaloConOtroPalo(CardInstance card, Palo otroPalo, bool evaluaCante, ScoreManager sm)
+    {
+        return -1;
+    }
+
+    public virtual int CompararValorConOtroValor(CardInstance card, Valor otroValor, ScoreManager sm)
+    {
+        return -1;
+    }
+
+    public virtual void AntesDeEvaluarCante(ScoreManager sm)
+    {
+
+    }
+
+    public virtual void EfectoCartaDescartada (CardInstance card, ScoreManager sm)
+    {
+
+    }
 }

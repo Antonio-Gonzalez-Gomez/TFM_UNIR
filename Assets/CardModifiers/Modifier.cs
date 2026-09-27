@@ -34,14 +34,14 @@ public abstract class Modifier
         return -1;
     }
 
-    public virtual int CompararPaloConMuestraCante(Palo palo)
+    public virtual int CompararPaloConOtroPalo(Palo palo)
     {
         //-1 indica que la función no está definida
         return -1;
     }
 
 
-    public virtual int CompararValorEnCartaCante(Valor otroValor)
+    public virtual int CompararValorConOtroValor(Valor otroValor)
     {
         //-1 indica que la función no está definida
         return -1;
@@ -97,7 +97,7 @@ public abstract class Modifier
     public virtual async Task EfectoCartaDescartada(ScoreManager sm)
     {
         //Si la baza no se gana, no se deberia de puntuar por defecto
-        if (!sm.EsBazaGanada())
+        if (!sm.bazaGanada)
             return;
 
         await Task.CompletedTask;

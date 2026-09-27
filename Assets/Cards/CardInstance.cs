@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class CardInstance : MonoBehaviour
 {
@@ -112,6 +113,22 @@ public class CardInstance : MonoBehaviour
         //Se actualizan los sprites de la carta
         UpdateSprite();
     }
+    //Funcion que cambia el palo/valor de esta carta pero no sus modificadores
+    public void TransformCard(Valor newValor, Palo newPalo)
+    {
+        //Se actualizan los puntos para tener en cuenta el nuevo valor de la carta
+        this.puntos -= cartaBase.Puntos;
+
+        int puntosBase = PuntuacionesCartas.cardPoints[newValor];
+        cartaBase.Valor = newValor;
+        cartaBase.Palo = newPalo;
+        cartaBase.Puntos = puntosBase;
+
+        this.puntos += cartaBase.Puntos;
+        //Algun efectillo
+        UpdateSprite();
+    }
+
     public void DestroyCard()
     {
         //TODO: es necesario borrar de los spots y demas listas de DeckManager/ScoreManager?
@@ -120,7 +137,7 @@ public class CardInstance : MonoBehaviour
     }
 
     //Método base que compara dos palos
-    public bool CompararPalo(Palo otroPalo)
+    public bool CompararPaloBase(Palo otroPalo)
     {
         if (this.cartaBase.Palo == otroPalo)
             return true;
@@ -128,8 +145,9 @@ public class CardInstance : MonoBehaviour
         return false;
     }
 
-    //Para inyectar dependencias con modificadores
-    public bool CompararPaloConCartaCante(CardInstance otraCarta)
+    //Para inyectar dependencias con modificadores/aumentos
+    //De momento, este metodo solo se usa en la evaluacion del cante
+    public bool CompararPaloConCarta(CardInstance otraCarta)
     {
         //Se usa un int para comprobar si algun mod modifica el valor
         int result = -1;
@@ -149,23 +167,38 @@ public class CardInstance : MonoBehaviour
 
         //Si sigue valiendo -1, entonces ambos mods no afectan al palo
         if (result == -1)
-            result = CompararPalo(otraCarta.cartaBase.Palo) ? 0 : 1;
+            result = CompararPaloBase(otraCarta.cartaBase.Palo) ? 0 : 1;
 
         return result == 0 ? true : false;
     }
 
-    public bool CompararPaloConMuestraCante(Palo muestra)
+    //Para inyectar dependencias con modificadores/aumentos
+    public bool CompararPaloConOtroPalo(Palo otroPalo, bool evaluaCante, ScoreManager sm)
     {
         //Se usa un int para comprobar si algun mod modifica el valor
         int result = -1;
 
+        //Solo los mods beta (M_Polivalence) afectan al palo en este caso
         Modifier betaMod = GetMod(ModifierType.Beta);
         if (betaMod != null)
-            result = betaMod.CompararPaloConMuestraCante(muestra);
+            result = betaMod.CompararPaloConOtroPalo(otroPalo);
 
-        //Si sigue valiendo -1, entonces el mod no afecta al palo
+        //Si sigue valiendo -1, entonces reviso los aumentos
         if (result == -1)
-            result = CompararPalo(muestra) ? 0 : 1;
+        {
+            foreach(AugmentInstance ai in sm.augmentSpot.augmentList)
+            {
+                //Se asume que solo puede haber un aumento que afecte en este caso
+                //En caso de que haya varios, se debera decidir si todos tienen efecto o solo el primero (como en este caso)
+                AugmentData aug = ai.data;
+                result = aug.CompararPaloConOtroPalo(this, otroPalo, evaluaCante, sm);
+                if (result != -1) { break; }
+            }
+        }
+
+        //Si sigue valiendo -1, entonces el ni el mod ni los aumentos modifican el palo
+        if (result == -1)
+        result = CompararPaloBase(otroPalo) ? 0 : 1;
 
         return result == 0 ? true : false;
     }
@@ -174,7 +207,7 @@ public class CardInstance : MonoBehaviour
     //0: el valor de ambas es equivalente
     //1: esta carta es superior
     //2: la otra carta es superior
-    public int CompararValor(Valor otroValor)
+    public int CompararValorBase(Valor otroValor)
     {
         //Este diccionario ordena las cartas en funcion de su poder (As = 1, 3 = 2, Rey = 3, etc)
         PuntuacionesCartas.cardWinOrder.TryGetValue(this.cartaBase.Valor, out int playerOrder);
@@ -195,18 +228,25 @@ public class CardInstance : MonoBehaviour
     /// Intentar que varios modificadores afecten al valor de forma simultánea es posible pero
     /// requeriría refactorizar todo al respecto para que los modificadores no se fijen en la carta base.
 
-    public int CompararValorEnCartaCante(Valor otroValor)
+    public int CompararValorConOtroValor(Valor otroValor, ScoreManager sm)
     {
         int result = -1;
 
         //Solo los modificadores alpha (M_Solitude) afectan al valor en este caso
         Modifier alphaMod = GetMod(ModifierType.Alpha);
         if (alphaMod != null)
-            result = alphaMod.CompararValorEnCartaCante(otroValor);
+            result = alphaMod.CompararValorConOtroValor(otroValor);
 
-        //-1 solo lo devuelve el metodo virtual de la clase abstracta
+        foreach (AugmentInstance ai in sm.augmentSpot.augmentList)
+        {
+            AugmentData aug = ai.data;
+            result = aug.CompararValorConOtroValor(this, otroValor, sm);
+            if (result != -1) { break; }
+        }
+
+        //Si sigue valiendo -1, entonces el ni el mod ni los aumentos modifican el valor
         if (result == -1)
-            result = this.CompararValor(otroValor);
+            result = this.CompararValorBase(otroValor);
 
         return result;
     }
@@ -256,5 +296,8 @@ public class CardInstance : MonoBehaviour
 
         foreach (Modifier mod in modifiers)
             await mod.EfectoCartaDescartada(sm);
+
+        foreach (AugmentInstance aug in sm.augmentSpot.augmentList)
+            aug.data.EfectoCartaDescartada(this, sm);
     }
 }

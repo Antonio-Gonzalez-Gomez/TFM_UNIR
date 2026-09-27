@@ -12,6 +12,7 @@ public class A_CanteBonus : AugmentData
         this.bonus = CanteDicts.bonus[cante] * 5;
         this.Name = "Bonus en " + CanteDicts.text[cante];
         this.Description = ct.BonusText(bonus) + "al jugar " + CanteDicts.text[cante];
+        this.Rarity = AugmentRarity.Common;
     }
 
     public override async Task PuntuarCante(Cante cante, ScoreManager sm)
@@ -20,7 +21,6 @@ public class A_CanteBonus : AugmentData
         {
             sm.bonusJugada += bonus;
             await sm.InvokeValueScore(ParentReference.drag, bonus, true);
-            await Task.CompletedTask;
         }
     }
 }

@@ -16,30 +16,49 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] public DragCardSpot canteSpot;
     [SerializeField] public DragCardSpot bazaSpot;
 
+    [Header("Scoring Settings")]
+    [SerializeField] public int targetScore = 500;
+    [SerializeField] public int maxHands = 5;
+
+
     public event Func<DragController, int, bool, Task> PointScoreAction;
     public event Func<DragController, int, bool, Task> ValueScoreAction;
     public event Func<DragController, int, bool, Task> BonusScoreAction;
     public event Func<Task> ScoreReadyAction;
 
-    public int targetScore = 500;
     public int totalScore = 0;
-    public int remainingHands = 5;
+    public int remainingHands;
 
     private void Start()
     {
+        remainingHands = maxHands;
         //TEMPORAL PARA PROBAR AUMENTOS
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.Infanteria));
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.LasVeinte));
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.LasCuarenta));
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.TutePartido));
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.Socare));
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.SocareReal));
-        //este no deberia aparecer por falta de hueco
-        augmentSpot.AddAugment(new A_CanteBonus(Cante.Tute));
+        augmentSpot.AddAugment(new A_ConvierteValor());
+        augmentSpot.AddAugment(new A_567Cantes());
+        //augmentSpot.AddAugment(new A_PaloUnicoMuestra());
+        //augmentSpot.AddAugment(new A_CartaMultiplicaValor());
+        //augmentSpot.AddAugment(new A_PaloValor(Palo.Oros));
+        //augmentSpot.AddAugment(new A_PaloValor(Palo.Copas));
+        //augmentSpot.AddAugment(new A_PaloValor(Palo.Espadas));
+        //augmentSpot.AddAugment(new A_PaloValor(Palo.Bastos));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Infanteria));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.LasVeinte));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.LasCuarenta));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.TutePartido));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Socare));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.SocareReal));
+        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Tute));
     }
 
     //Función que comprueba si la carta del jugador gana la baza contra la del rival
+    public bool bazaGanada;
+
     public bool EsBazaGanada()
+    {
+        bazaGanada = EvaluarBaza();
+        return bazaGanada;
+    }
+    public bool EvaluarBaza()
     {
         //Se asume que las cartas correspondientes han sido correctamente jugadas
         CardInstance playerCard = bazaSpot.cardList[0];
@@ -77,8 +96,16 @@ public class ScoreManager : MonoBehaviour
         else
         {
             //TODO: hacer algo en caso de empate? (== 0)
-            return playerCard.CompararValor(rivalCard.cartaBase.Valor) == 1;
+            return playerCard.CompararValorBase(rivalCard.cartaBase.Valor) == 1;
         }
+    }
+
+    public Cante canteJugado;
+
+    public Cante ActualizarCante()
+    {
+        canteJugado = EvaluarCante();
+        return canteJugado;
     }
 
     public List<CardInstance> scoringCards;
@@ -87,11 +114,15 @@ public class ScoreManager : MonoBehaviour
     //Función que comprueba cual es el cante realizado por el jugador
     //Le da prioridad a los cantes de mayor valor (Tute > Socare real > Socare > etc.)
     //Reinicia y almacena en scoringCards las cartas que forman el cante (y en discardCards las descartadas)
-    public Cante EvaluarCante()
+    private Cante EvaluarCante()
     {
         scoringCards = new List<CardInstance>();
+        List<AugmentInstance> augs = augmentSpot.augmentList;
 
-        //Como inyectar la interaccion con aumentos aqui?
+        foreach (AugmentInstance ai in augs)
+        {
+            ai.data.AntesDeEvaluarCante(this);
+        }
 
         foreach (CardInstance card in canteSpot.cardList)
         {
@@ -101,9 +132,9 @@ public class ScoreManager : MonoBehaviour
         }
 
         //Se separan las cartas que pueden formar los cantes (sotas, caballos y reyes) para facilitar las comprobaciones
-        List<CardInstance> sotas = canteSpot.cardList.FindAll(x => x.CompararValorEnCartaCante(Valor.Sota) == 0);
-        List<CardInstance> caballos = canteSpot.cardList.FindAll(x => x.CompararValorEnCartaCante(Valor.Caballo) == 0);
-        List<CardInstance> reyes = canteSpot.cardList.FindAll(x => x.CompararValorEnCartaCante(Valor.Rey) == 0);
+        List<CardInstance> sotas = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Sota, this) == 0);
+        List<CardInstance> caballos = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Caballo, this) == 0);
+        List<CardInstance> reyes = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Rey, this) == 0);
 
         int numSotas = sotas.Count;
         int numCaballos = caballos.Count;
@@ -136,18 +167,18 @@ public class ScoreManager : MonoBehaviour
                         //Hay que hacer 3 comparaciones debido a posibles efectos
                         //Por ejemplo, si solo la sota tiene M_Polivalence
                         //Entonces <sota = caballo> y <sota = rey> pero <caballo != rey>
-                        if (sota.CompararPaloConCartaCante(caballo)
-                            && sota.CompararPaloConCartaCante(rey)
-                            && caballo.CompararPaloConCartaCante(rey))
+                        if (sota.CompararPaloConCarta(caballo)
+                            && sota.CompararPaloConCarta(rey)
+                            && caballo.CompararPaloConCarta(rey))
                         {
                             sotaCante = sota;
                             caballoCante = caballo;
                             reyCante = rey;
                             //Si son de la muestra, se devuelve el Socare real
                             //Al igual que antes, es necesario comprobarlo de forma individual
-                            if (sotaCante.CompararPaloConMuestraCante(paloMuestra)
-                                && caballoCante.CompararPaloConMuestraCante(paloMuestra)
-                                && reyCante.CompararPaloConMuestraCante(paloMuestra))
+                            if (sotaCante.CompararPaloConOtroPalo(paloMuestra, true, this)
+                                && caballoCante.CompararPaloConOtroPalo(paloMuestra, true, this)
+                                && reyCante.CompararPaloConOtroPalo(paloMuestra, true, this))
                             {
                                 scoringCards.Add(sotaCante);
                                 scoringCards.Add(caballoCante);
@@ -199,13 +230,13 @@ public class ScoreManager : MonoBehaviour
                 foreach (CardInstance rey in reyes)
                 {
                     //Si hay un rey y caballo del mismo palo, hay un cante de las 20
-                    if (caballo.CompararPaloConCartaCante(rey))
+                    if (caballo.CompararPaloConCarta(rey))
                     {
                         caballoCante = caballo;
                         reyCante = rey;
                         //Si son de la muestra, se devuelven las 40
-                        if (caballo.CompararPaloConMuestraCante(paloMuestra)
-                            && rey.CompararPaloConMuestraCante(paloMuestra))
+                        if (caballo.CompararPaloConOtroPalo(paloMuestra, true, this)
+                            && rey.CompararPaloConOtroPalo(paloMuestra, true, this))
                         {
                             scoringCards.Add(caballoCante);
                             scoringCards.Add(reyCante);

@@ -51,7 +51,7 @@ public class M_Switch : Modifier
 
         else
         {
-            return rival.CompararValor(ParentReference.cartaBase.Valor) == 1 ? 0 : 1;
+            return rival.CompararValorBase(ParentReference.cartaBase.Valor) == 1 ? 0 : 1;
         }
     }
 

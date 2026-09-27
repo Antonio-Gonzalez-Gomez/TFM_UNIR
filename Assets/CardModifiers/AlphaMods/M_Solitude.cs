@@ -15,10 +15,12 @@ public class M_Solitude : Modifier
     {
         return card.cartaBase.EsCartaFigura();
     }
-    public override int CompararValorEnCartaCante(Valor otroValor)
+    public override int CompararValorConOtroValor(Valor otroValor)
     {
         //Siempre es distinta a las sotas, caballos y reyes, impidiendo que forme cantes
-        return 1;
+        if (otroValor == Valor.Sota || otroValor == Valor.Caballo || otroValor == Valor.Rey) { return 1; }
+
+        return -1;
     }
 
     public override async Task EfectoCartaDescartada(ScoreManager sm)

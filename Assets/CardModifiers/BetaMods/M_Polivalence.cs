@@ -16,7 +16,7 @@ public class M_Polivalence : Modifier
         return 0;
     }
 
-    public override int CompararPaloConMuestraCante(Palo muestra)
+    public override int CompararPaloConOtroPalo(Palo muestra)
     {
         //Siempre es de la muestra al jugar como cante
         return 0;

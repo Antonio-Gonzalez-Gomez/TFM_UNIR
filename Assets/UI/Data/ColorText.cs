@@ -3,7 +3,6 @@ using System.Collections.Generic;
 public class ColorText
 {
     private Dictionary<string, string> dict;
-    //No hay una forma comoda de hacer esto
     public Dictionary<float, string> fractions;
     public ColorText()
     {
@@ -17,13 +16,14 @@ public class ColorText
         dict.Add("bonus", "<color=#5d196e>");
         dict.Add("chance", "<color=#4f6e19>");
 
-        dict.Add("oros", "<color=#d7ba13>");
-        dict.Add("copas", "<color=#f31b1b>");
-        dict.Add("espadas", "<color=#68b1d3>");
-        dict.Add("bastos", "<color=#497d3e>");
+        dict.Add("Oros", "<color=#d7ba13>");
+        dict.Add("Copas", "<color=#f31b1b>");
+        dict.Add("Espadas", "<color=#68b1d3>");
+        dict.Add("Bastos", "<color=#497d3e>");
 
         dict.Add("black", "<color=#000000>");
 
+        //No hay una forma comoda de hacer esto
         fractions = new Dictionary<float, string>();
         fractions.Add(1f / 2, "1/2");
         fractions.Add(1f / 4, "1/4");

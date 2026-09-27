@@ -107,7 +107,7 @@ public class ScoreUIController : MonoBehaviour
         }
         //Si la baza se gana, se muestra la puntuacion bae
         scoreEquation.enabled = true;
-        Cante canteActual = scoreManager.EvaluarCante();
+        Cante canteActual = scoreManager.ActualizarCante();
         handType.text = CanteDicts.text[canteActual];
         scoreLeft.text = ct.Color("0", "points");
         scoreMiddle.text = ct.Color(CanteDicts.valores[canteActual].ToString(), "value");
@@ -141,7 +141,8 @@ public class ScoreUIController : MonoBehaviour
 
     public async void ConfirmarBaza()
     {
-        if (scoreManager.EsBazaGanada())
+        //No es necesario volver a llamar EsBazaGanada(), el ultimo valor es valido
+        if (scoreManager.bazaGanada)
         {
             await scoreManager.ScorePlayedHand();
         }
