@@ -38,7 +38,6 @@ public class ScoreUIController : MonoBehaviour
     private RectTransform scorePopUpRect;
     private TMP_Text scorePopUpText;
     private float effectDuration;
-    private ColorText ct = new ColorText();
     private UITools uit;
 
     private float popupFontOriginalSize;
@@ -109,9 +108,9 @@ public class ScoreUIController : MonoBehaviour
         scoreEquation.enabled = true;
         Cante canteActual = scoreManager.ActualizarCante();
         handType.text = CanteDicts.text[canteActual];
-        scoreLeft.text = ct.Color("0", "points");
-        scoreMiddle.text = ct.Color(CanteDicts.valores[canteActual].ToString(), "value");
-        scoreRight.text = ct.Color(CanteDicts.bonus[canteActual].ToString(), "bonus");
+        scoreLeft.text = TextUtils.AddColorTag("0", TextUtils.Points); 
+        scoreMiddle.text = TextUtils.AddColorTag(CanteDicts.valores[canteActual].ToString(), TextUtils.Value);
+        scoreRight.text = TextUtils.AddColorTag(CanteDicts.bonus[canteActual].ToString(), TextUtils.Bonus);
     }
 
 
@@ -197,20 +196,20 @@ public class ScoreUIController : MonoBehaviour
 
     private async Task OnPointIncrease(DragController drag, int puntos, bool isAugment)
     {
-        scoreLeft.text = ct.Color(scoreManager.puntosJugada.ToString(), "points");
-        scorePopUpText.text = ct.PointsText(puntos);
+        scoreLeft.text = TextUtils.AddColorTag(scoreManager.puntosJugada.ToString(), TextUtils.Points);
+        scorePopUpText.text = TextUtils.PointsText(puntos);
         await ScoreIncreaseEffects(drag, scoreLeft, isAugment);
     }
     private async Task OnValueIncrease(DragController drag, int valor, bool isAugment)
     {
-        scoreMiddle.text = ct.Color(scoreManager.valorJugada.ToString(), "value");
-        scorePopUpText.text = ct.ValueText(valor);
+        scoreMiddle.text = TextUtils.AddColorTag(scoreManager.valorJugada.ToString(), TextUtils.Value);
+        scorePopUpText.text = TextUtils.ValueText(valor);
         await ScoreIncreaseEffects(drag, scoreMiddle, isAugment);
     }
     private async Task OnBonusIncrease(DragController drag, int bonus, bool isAugment)
     {
-        scoreRight.text = ct.Color(scoreManager.bonusJugada.ToString(), "bonus");
-        scorePopUpText.text = ct.BonusText(bonus);
+        scoreRight.text = TextUtils.AddColorTag(scoreManager.bonusJugada.ToString(), TextUtils.Bonus);
+        scorePopUpText.text = TextUtils.BonusText(bonus);
         await ScoreIncreaseEffects(drag, scoreRight, isAugment);
     }
 
@@ -258,9 +257,9 @@ public class ScoreUIController : MonoBehaviour
     private void RestoreScoreboard()
     {
         scoreEquation.enabled = false;
-        scoreEx.text = ct.Color("x", "black");
+        scoreEx.text = TextUtils.AddColorTag("x", TextUtils.Negro);
         scoreMiddle.alpha = 1;
-        scorePlus.text = ct.Color("+", "black");
+        scorePlus.text = TextUtils.AddColorTag("+", TextUtils.Negro);
 
         scoreLeft.fontSizeMax = scoreboardOriginalMaxSize;
         scoreEx.fontSizeMax = scoreboardOriginalMaxSize;
@@ -270,9 +269,9 @@ public class ScoreUIController : MonoBehaviour
     }
     private void UpdatePseudoScore(int pseudoScore)
     {
-        scoreEx.text = ct.Color(pseudoScore.ToString(), "bonus");
-        scoreMiddle.text = ct.Color("+", "black");
-        scorePlus.text = ct.Color(scoreManager.bonusJugada.ToString(), "bonus");
+        scoreEx.text = TextUtils.AddColorTag(pseudoScore.ToString(), TextUtils.Bonus);
+        scoreMiddle.text = TextUtils.AddColorTag("+", TextUtils.Negro);
+        scorePlus.text = TextUtils.AddColorTag(scoreManager.bonusJugada.ToString(), TextUtils.Bonus);
 
         scoreEx.fontSizeMax = scoreboardOriginalMaxSize;
         scoreMiddle.fontSizeMax = scoreboardOriginalMaxSize;
@@ -281,7 +280,7 @@ public class ScoreUIController : MonoBehaviour
 
     private void UpdateFinalScore(int score)
     {
-        scoreMiddle.text = ct.Color(score.ToString(), "black");
+        scoreMiddle.text = TextUtils.AddColorTag(score.ToString(), TextUtils.Negro);
         scoreMiddle.fontSizeMax = scoreboardOriginalMaxSize;
     }
 
@@ -321,6 +320,7 @@ public class ScoreUIController : MonoBehaviour
             Group(TweenTextNumberChange(totalScore, previousTotalScore, scoreManager.totalScore, effectDuration, " / " + scoreManager.targetScore.ToString())).
             Chain(Tween.Alpha(target: scoreMiddle, endValue: 0f, duration: effectDuration)).
             ChainCallback(() => RestoreScoreboard()).
-            ChainCallback(() => deckManager.PrepareNextHand());
+            ChainCallback(() => deckManager.PrepareNextHand()).
+            ChainCallback(() => scoreManager.CheckAugmentsTiers());
     }
 }

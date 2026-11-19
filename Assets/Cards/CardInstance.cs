@@ -11,7 +11,7 @@ public class CardInstance : MonoBehaviour
 {
     public CardData cartaBase;
 
-    private List<Modifier> modifiers;
+    private List<ModifierBase> modifiers;
     private SpriteRenderer spriteRenderer;
     public DragController drag;
 
@@ -28,7 +28,7 @@ public class CardInstance : MonoBehaviour
 
     private void Awake()
     {
-        modifiers = new List<Modifier>();
+        modifiers = new List<ModifierBase>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         drag = GetComponent<DragController>();
 
@@ -66,19 +66,19 @@ public class CardInstance : MonoBehaviour
 
     private Sprite TryGetModSprite(ModifierType type)
     {
-        Modifier mod = GetMod(type);
+        ModifierBase mod = GetMod(type);
         //Si no hay mod de ese tipo, no habra sprite
         if (mod == null)
             return null;
         
-        return SpriteSelector.GetModSpriteByIndex(mod.Index);
+        return SpriteSelector.GetModSpriteByIndex(mod.Data.index);
     }
 
-    public Modifier GetMod(ModifierType type)
+    public ModifierBase GetMod(ModifierType type)
     {
         try
         {
-            return modifiers.Find(x => x.Type == type);
+            return modifiers.Find(x => x.Data.type == type);
         }
         catch(NullReferenceException)
         {
@@ -87,14 +87,14 @@ public class CardInstance : MonoBehaviour
     }
 
     //Añade un modificador, sustituyendo el anterior del mismo tipo
-    public void AddModifier(Modifier mod)
+    public void AddModifier(ModifierBase mod)
     {
-        Modifier alphaMod = mod.Type == ModifierType.Alpha ? mod : GetMod(ModifierType.Alpha);
-        Modifier betaMod = mod.Type == ModifierType.Beta ? mod : GetMod(ModifierType.Beta);
-        Modifier gammaMod = mod.Type == ModifierType.Gamma ? mod : GetMod(ModifierType.Gamma);
+        ModifierBase alphaMod = mod.Data.type == ModifierType.Alpha ? mod : GetMod(ModifierType.Alpha);
+        ModifierBase betaMod = mod.Data.type == ModifierType.Beta ? mod : GetMod(ModifierType.Beta);
+        ModifierBase gammaMod = mod.Data.type == ModifierType.Gamma ? mod : GetMod(ModifierType.Gamma);
 
         //Es necesario rehacer la lista de modificadores para que guarden el orden correcto
-        modifiers = new List<Modifier>();
+        modifiers = new List<ModifierBase>();
         if (alphaMod != null && alphaMod.ModificadorAplicable(this))
         {
             alphaMod.ParentReference = this;
@@ -153,14 +153,14 @@ public class CardInstance : MonoBehaviour
         int result = -1;
 
         //Solo los mods beta (M_Polivalence) afectan al palo en este caso
-        Modifier betaMod = GetMod(ModifierType.Beta);
+        ModifierBase betaMod = GetMod(ModifierType.Beta);
         if (betaMod != null)
             result = betaMod.CompararPaloConCartaCante(otraCarta);
 
         //Se comprueba el modificador de la otra carta
         if (result == -1)
         {
-            Modifier otroMod = otraCarta.GetMod(ModifierType.Beta);
+            ModifierBase otroMod = otraCarta.GetMod(ModifierType.Beta);
             if (otroMod != null)
                 result = otroMod.CompararPaloConCartaCante(this);
         }
@@ -179,7 +179,7 @@ public class CardInstance : MonoBehaviour
         int result = -1;
 
         //Solo los mods beta (M_Polivalence) afectan al palo en este caso
-        Modifier betaMod = GetMod(ModifierType.Beta);
+        ModifierBase betaMod = GetMod(ModifierType.Beta);
         if (betaMod != null)
             result = betaMod.CompararPaloConOtroPalo(otroPalo);
 
@@ -233,7 +233,7 @@ public class CardInstance : MonoBehaviour
         int result = -1;
 
         //Solo los modificadores alpha (M_Solitude) afectan al valor en este caso
-        Modifier alphaMod = GetMod(ModifierType.Alpha);
+        ModifierBase alphaMod = GetMod(ModifierType.Alpha);
         if (alphaMod != null)
             result = alphaMod.CompararValorConOtroValor(otroValor);
 
@@ -257,15 +257,15 @@ public class CardInstance : MonoBehaviour
     public async Task PuntuarCarta(ScoreManager sm, String posicion)
     {
         //Se actualiza el valor de replay u otros efectos previos a la puntuacion
-        foreach (Modifier mod in modifiers)
+        foreach (ModifierBase mod in modifiers)
             mod.AntesDePuntuarCarta(sm, posicion);
 
         for (int i = 0; i < replay; i++)
         {
-            sm.puntosJugada += cartaBase.Puntos;
-            await sm.InvokePointScore(this.drag, cartaBase.Puntos, false);
+            sm.puntosJugada += this.puntos;
+            await sm.InvokePointScore(this.drag, this.puntos, false);
 
-            foreach (Modifier mod in modifiers)
+            foreach (ModifierBase mod in modifiers)
                 mod.PuntuarCarta(sm, posicion);
 
             foreach (AugmentInstance aug in sm.augmentSpot.augmentList)
@@ -274,7 +274,7 @@ public class CardInstance : MonoBehaviour
             }
         }
 
-        foreach (Modifier mod in modifiers)
+        foreach (ModifierBase mod in modifiers)
             mod.DespuesDePuntuarCarta(sm);
 
         //Se resetea al final para evitar que efectos anteriores al puntuaje de esta carta interfieran
@@ -286,7 +286,7 @@ public class CardInstance : MonoBehaviour
     {
         //Por defecto, las cartas en mano no puntuan
 
-        foreach (Modifier mod in modifiers)
+        foreach (ModifierBase mod in modifiers)
             await mod.EfectoCartaMano(sm);
     }
 
@@ -294,7 +294,7 @@ public class CardInstance : MonoBehaviour
     {
         //Las cartas descartadas tampoco puntúan
 
-        foreach (Modifier mod in modifiers)
+        foreach (ModifierBase mod in modifiers)
             await mod.EfectoCartaDescartada(sm);
 
         foreach (AugmentInstance aug in sm.augmentSpot.augmentList)

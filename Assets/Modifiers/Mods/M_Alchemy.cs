@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class M_Alchemy : ModifierBase
+{
+    Fraction valueRate;
+    int valor;
+    public M_Alchemy(ModifierData so) : base(so)
+    {
+        this.valueRate = new Fraction((int)so.numParameters["rateNum"], (int)so.numParameters["rateDen"]);
+    }
+
+    private void UpdateValue()
+    {
+        valor = Mathf.CeilToInt(ParentReference.puntos * valueRate.GetValue());
+    }
+
+    public override string GetDescription()
+    {
+        List<string> inputs = new List<string>();
+        UpdateValue();
+        inputs.Add(valueRate.ToString());
+        inputs.Add(TextUtils.AddColorTag("puntos", TextUtils.Points));
+        inputs.Add(TextUtils.ValueText(valor));
+        //Convierte <1/4> de los <puntos> de esta carta en <+X valor> al puntuar
+        return ParseDescriptionString(inputs);
+    }
+
+    public override bool ModificadorAplicable(CardInstance card)
+    {
+        return card.cartaBase.Valor == Valor.As || card.cartaBase.Valor == Valor.Tres;
+    }
+
+    public override void AntesDePuntuarCarta(ScoreManager sm, string posicion)
+    {
+        //Es necesario actualizar este valor ya que los puntos pueden variar al añadir o eliminar modificadores a la carta
+        UpdateValue();
+        //TODO: revisar la descripcion, puede que al resetear los puntos de la carta se muestren valores no esperados
+        ParentReference.puntos = 0;
+    }
+
+    public override async void Activate(ScoreManager sm)
+    {
+        sm.valorJugada += valor;
+        await sm.InvokeValueScore(ParentReference.drag, valor, false);
+    }
+
+
+
+}

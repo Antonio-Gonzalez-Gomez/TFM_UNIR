@@ -15,7 +15,7 @@ public class DeckManager : MonoBehaviour
     [SerializeField] DragCardSpot rivalSpot;
     [SerializeField] DragCardSpot canteSpot;
     [SerializeField] DragCardSpot bazaSpot;
-
+    public ModifierManager modManager;
     //Los descartes no necesitan la lógica de DragCardSpot
     private List<CardInstance> descartes;
 
@@ -24,13 +24,14 @@ public class DeckManager : MonoBehaviour
 
     void Start()
     {
+        modManager = new ModifierManager();
         List<CardInstance> cartasMazo = InitDeck();
         DeckShuffler.Shuffle(cartasMazo);
         mazoRobarSpot.cardList = cartasMazo;
 
         DrawCard(muestraSpot);
         DrawCard(rivalSpot);
-        for (int i = 0; i < handSize; i++)
+        for (int i = 0; i<handSize; i++)
         {
             DrawCard(manoSpot);
         }
@@ -84,7 +85,7 @@ public class DeckManager : MonoBehaviour
         InitDrawnCard(spot, res);
 
         //TEMPORAL
-        //AddRandomMods(res);
+        AddRandomMods(res);
 
         return res;
     }
@@ -140,7 +141,7 @@ public class DeckManager : MonoBehaviour
         //Roba cartas nuevas
         DrawCard(rivalSpot);
         int handCardsMissing = handSize - manoSpot.cardList.Count;
-        for (int i = 0; i < handCardsMissing; i++)
+        for (int i = 0; i<handCardsMissing; i++)
         {
             DrawCard(manoSpot);
         }
@@ -164,22 +165,22 @@ public class DeckManager : MonoBehaviour
         switch (alpha)
         {
             case 0:
-                card.AddModifier(new M_Strength());
+                card.AddModifier(modManager.CreateModifier<M_Strength>());
                 break;
             case 1:
-                card.AddModifier(new M_Dexterity());
+                card.AddModifier(modManager.CreateModifier<M_Dexterity>());
                 break;
             case 2:
-                card.AddModifier(new M_Plague());
+                card.AddModifier(modManager.CreateModifier<M_Plague>());
                 break;
             case 3:
-                card.AddModifier(new M_Fortune());
+                card.AddModifier(modManager.CreateModifier<M_Fortune>());
                 break;
             case 4:
-                card.AddModifier(new M_Coinflip());
+                card.AddModifier(modManager.CreateModifier<M_Coinflip>());
                 break;
             case 5:
-                card.AddModifier(new M_Solitude());
+                card.AddModifier(modManager.CreateModifier<M_Solitude>());
                 break;
             default:
                 break;
@@ -188,53 +189,53 @@ public class DeckManager : MonoBehaviour
         switch (beta)
         {
             case 0:
-                card.AddModifier(new M_Hunter());
+                card.AddModifier(modManager.CreateModifier<M_Hunter>());
                 break;
             case 1:
-                card.AddModifier(new M_Bastion());
+                card.AddModifier(modManager.CreateModifier<M_Bastion>());
                 break;
             case 2:
-                card.AddModifier(new M_Polivalence());
+                card.AddModifier(modManager.CreateModifier<M_Polivalence>());
                 break;
             case 3:
-                card.AddModifier(new M_Recycling());
+                card.AddModifier(modManager.CreateModifier<M_Recycling>());
                 break;
             case 4:
-                card.AddModifier(new M_Clone());
+                card.AddModifier(modManager.CreateModifier<M_Clone>());
                 break;
             case 5:
-                card.AddModifier(new M_Summon());
+                card.AddModifier(modManager.CreateModifier<M_Summon>());
                 break;
             default:
                 break;
         }
 
-        switch(card.cartaBase.Valor)
+        switch (card.cartaBase.Valor)
         {
             case Valor.As:
             case Valor.Tres:
-                card.AddModifier(new M_Alchemy(card.puntos));
+                card.AddModifier(modManager.CreateModifier<M_Alchemy>());
                 break;
 
             case Valor.Dos:
             case Valor.Cuatro:
-                card.AddModifier(new M_Counter());
+                card.AddModifier(modManager.CreateModifier<M_Counter>());
                 break;
 
             case Valor.Cinco:
-                card.AddModifier(new M_Mirror(card.cartaBase));
+                card.AddModifier(modManager.CreateModifier<M_Mirror>());
                 break;
 
             case Valor.Seis:
-                card.AddModifier(new M_Switch());
+                card.AddModifier(modManager.CreateModifier<M_Switch>());
                 break;
 
             case Valor.Siete:
-                card.AddModifier(new M_Relief());
+                card.AddModifier(modManager.CreateModifier<M_Relief>());
                 break;
 
             default:
-                card.AddModifier(new M_Encore());
+                card.AddModifier(modManager.CreateModifier<M_Encore>());
                 break;
         }
     }

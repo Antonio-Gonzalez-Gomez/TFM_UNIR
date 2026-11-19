@@ -56,7 +56,7 @@ public class DragController : MonoBehaviour,
 
         if (isAugment)
         {
-            //TODO: constructor HoverInfo con la info del aumento
+            cardInfoShow?.Invoke(new HoverInfo(this.GetComponentInParent<AugmentInstance>()));
         }
         else
         {

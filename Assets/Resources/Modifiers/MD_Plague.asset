@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05f788cdcca5b004b83535857db64f3d, type: 3}
+  m_Name: MD_Plague
+  m_EditorClassIdentifier: Assembly-CSharp::ModifierData
+  modName: Plaga
+  descriptionString: <+ 1 valor> por cada carta descartada con este modificador
+  type: 0
+  index: 2
+  numParameters:
+  - key: valor
+    value: 1
+  stringParameters: []

@@ -35,6 +35,7 @@ public class InfoPopUp : MonoBehaviour
         canvas.enabled = true;
         cardTitle.text = info.Title;
         cardDescription.text = info.Description;
+        verticalGroup.padding.right = info.AdditionalInfoXPosition;
 
         for (int i = 0; i < info.AdditionalTitle.Count; i++)
         {

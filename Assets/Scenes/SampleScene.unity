@@ -2384,9 +2384,9 @@ MonoBehaviour:
   m_fontSize: 12
   m_fontSizeBase: 12
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 6
+  m_fontSizeMax: 12
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -2420,7 +2420,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -0.67099, y: 0.010528564, z: 0.18951416, w: -0.39649963}
+  m_margin: {x: 5.570343, y: 4.0227356, z: 10.889099, w: 6.5134735}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -4944,8 +4944,11 @@ MonoBehaviour:
   canteSpot: {fileID: 1082598040}
   bazaSpot: {fileID: 804553392}
   targetScore: 500
+  maxHands: 5
   totalScore: 0
   remainingHands: 5
+  bazaGanada: 0
+  canteJugado: 0
   scoringCards: []
   discardedCards: []
   puntosJugada: 0

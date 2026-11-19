@@ -33,21 +33,10 @@ public class ScoreManager : MonoBehaviour
     {
         remainingHands = maxHands;
         //TEMPORAL PARA PROBAR AUMENTOS
-        augmentSpot.AddAugment(new A_ConvierteValor());
-        augmentSpot.AddAugment(new A_567Cantes());
-        //augmentSpot.AddAugment(new A_PaloUnicoMuestra());
-        //augmentSpot.AddAugment(new A_CartaMultiplicaValor());
+        //augmentSpot.AddAugment(new A_567Cantes());
         //augmentSpot.AddAugment(new A_PaloValor(Palo.Oros));
-        //augmentSpot.AddAugment(new A_PaloValor(Palo.Copas));
-        //augmentSpot.AddAugment(new A_PaloValor(Palo.Espadas));
-        //augmentSpot.AddAugment(new A_PaloValor(Palo.Bastos));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Infanteria));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.LasVeinte));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.LasCuarenta));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.TutePartido));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Socare));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.SocareReal));
-        //augmentSpot.AddAugment(new A_CanteBonus(Cante.Tute));
+        //augmentSpot.AddAugment(new A2_PaloValor(Palo.Espadas));
+        //augmentSpot.AddAugment(new A3_PaloValor(Palo.Copas));
     }
 
     //Función que comprueba si la carta del jugador gana la baza contra la del rival
@@ -69,7 +58,7 @@ public class ScoreManager : MonoBehaviour
         Palo paloRival = rivalCard.cartaBase.Palo;
 
         //El modificador gamma de la carta jugada como baza puede afectar al resultado de la baza
-        Modifier gammaMod = playerCard.GetMod(ModifierType.Gamma);
+        ModifierBase gammaMod = playerCard.GetMod(ModifierType.Gamma);
         if (gammaMod != null)
         {
             int res = gammaMod.CompararContraCartaRival(rivalCard, paloMuestra);
@@ -126,7 +115,7 @@ public class ScoreManager : MonoBehaviour
 
         foreach (CardInstance card in canteSpot.cardList)
         {
-            Modifier gammaMod = card.GetMod(ModifierType.Gamma);
+            ModifierBase gammaMod = card.GetMod(ModifierType.Gamma);
             if (gammaMod != null)
                 gammaMod.AntesDeEvaluarCante(this);
         }
@@ -302,6 +291,11 @@ public class ScoreManager : MonoBehaviour
         scoringCards.Sort((x, y) => canteSpot.cardList.IndexOf(x).
             CompareTo(canteSpot.cardList.IndexOf(y)));
 
+        foreach (AugmentInstance aug in augmentSpot.augmentList)
+        {
+            await aug.data.AntesDePuntuarCante(cante, this);
+        }
+
         CardInstance bazaCard = bazaSpot.cardList[0];
 
         //Se puntua la carta de la baza
@@ -334,7 +328,6 @@ public class ScoreManager : MonoBehaviour
             await aug.data.PuntuarCante(cante, this);
         }
 
-        //Y aqui todo lo referente a otros efectos (aumentos)
         Debug.Log(puntosJugada.ToString() + " x " + valorJugada.ToString() + " + " + bonusJugada.ToString());
 
         int score = puntosJugada * valorJugada + bonusJugada;
@@ -361,5 +354,14 @@ public class ScoreManager : MonoBehaviour
             Debug.Log("Ronda perdida");
         }
         deckManager.PrepareNextHand();
+    }
+
+    //Revisa la xp de los aumentos y los sube de tier si corresponde
+    public void CheckAugmentsTiers()
+    {
+        foreach (AugmentInstance ai in augmentSpot.augmentList)
+        {
+            ai.TryIncreaseTier();
+        }
     }
 }
