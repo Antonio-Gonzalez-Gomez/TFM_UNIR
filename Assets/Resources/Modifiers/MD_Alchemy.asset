@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MD_Alchemy
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: "Transmutaci\xF3n"
-  descriptionString: Convierte <1/4> de los <puntos> de esta carta en <+X valor> al puntuar
+  descriptionString: Convierte {1/4} de los {puntos} de esta carta en {+X valor} al puntuar
   type: 2
   index: 12
   numParameters:
@@ -21,4 +21,3 @@ MonoBehaviour:
     value: 1
   - key: rateDen
     value: 4
-  stringParameters: []

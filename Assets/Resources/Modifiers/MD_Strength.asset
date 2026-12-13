@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Strength
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Fuerza
-  descriptionString: <+ 30 puntos>
+  descriptionString: '{+ 30 puntos}'
   type: 0
   index: 0
   numParameters:
   - key: puntos
-    value: 3
-  stringParameters: []
+    value: 30

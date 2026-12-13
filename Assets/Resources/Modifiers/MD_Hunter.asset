@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MD_Hunter
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Cazador
-  descriptionString: <+1 valor> al ganar la baza con esta carta, incrementa en <1> cada vez que se active
+  descriptionString: '{+1 valor} al ganar la baza con esta carta, incrementa en {1} cada vez que se active'
   type: 1
   index: 6
   numParameters:
@@ -21,4 +21,3 @@ MonoBehaviour:
     value: 1
   - key: incValor
     value: 1
-  stringParameters: []

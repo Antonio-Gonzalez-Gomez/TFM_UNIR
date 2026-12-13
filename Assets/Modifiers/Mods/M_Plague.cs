@@ -10,8 +10,10 @@ public class M_Plague : ModifierBase
     }
     public override string GetDescription()
     {
+        List<string> inputs = new List<string>();
+        inputs.Add(TextUtils.ValueText(valor));
         //<+1 valor> por cada carta descartada con este modificador
-        return TextUtils.ValueText(valor) + ParseDescriptionString(new List<string>());
+        return ParseDescriptionString(inputs);
     }
 
     public override async Task EfectoCartaDescartada(ScoreManager sm)

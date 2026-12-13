@@ -24,21 +24,18 @@ public abstract class ModifierBase
 
     //La descripción es dinámica al depender de variables
     //Este método intercala dichos valores y strings formateados
-    //El texto a sustituir <es denotado así> en los datos del SO
+    //El texto a sustituir {es denotado así} en los datos del SO
     protected string ParseDescriptionString(List<string> inputValues)
     {
-        string res = string.Empty;
-        var splits = Regex.Split(Data.descriptionString, TextUtils.DescriptionRegex);
-        //Se asume que los valores a formatear estan intercalados en el string original
-        //texto <valor> texto <valor> texto
-        //TODO: revisar este metodo en caso de que esto no se cumpla
-        for (int i = 0; i <= inputValues.Count; i++)
+        string res = Data.descriptionString;
+        var valueRegex = new Regex(TextUtils.DescriptionRegex);
+        foreach (string value in inputValues)
         {
-            res += splits[i];
-            res += inputValues[i];
+            Debug.Log(value);
+            Debug.Log(res);
+            res = valueRegex.Replace(res, value, 1);
         }
-        res += splits[inputValues.Count];
-
+        Debug.Log(res);
         return res;
     }
 

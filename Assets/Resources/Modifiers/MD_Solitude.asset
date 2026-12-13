@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Solitude
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Soledad
-  descriptionString: No puede formar cantes, <+150 bonus> al descartar
+  descriptionString: No puede formar cantes, {+150 bonus} al descartar
   type: 0
   index: 5
   numParameters:
   - key: bonus
     value: 150
-  stringParameters: []

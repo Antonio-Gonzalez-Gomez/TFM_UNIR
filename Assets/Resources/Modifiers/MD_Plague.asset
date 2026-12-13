@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Plague
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Plaga
-  descriptionString: <+ 1 valor> por cada carta descartada con este modificador
+  descriptionString: '{+ 1 valor} por cada carta descartada con este modificador'
   type: 0
   index: 2
   numParameters:
   - key: valor
     value: 1
-  stringParameters: []

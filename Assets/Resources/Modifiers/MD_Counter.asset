@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Counter
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Contra
-  descriptionString: "Si la carta rival es un As o 3, esta carta gana la baza y punt\xFAa <+31 puntos>"
+  descriptionString: "Si la carta rival es un As o 3, esta carta gana la baza y punt\xFAa {+31 puntos}"
   type: 2
   index: 13
   numParameters:
   - key: puntos
     value: 31
-  stringParameters: []

@@ -15,9 +15,10 @@ public class M_Coinflip : ModifierBase
     public override string GetDescription()
     {
         List<string> inputs = new List<string>();
+        inputs.Add(TextUtils.ValueMultText(mult));
         inputs.Add(TextUtils.ChanceText(prob.ToString()));
         //<x2 al valor> al puntuar, pero con un <1/2 de probabilidad> de no puntuar la carta
-        return TextUtils.ValueMultText(mult) + ParseDescriptionString(inputs);
+        return ParseDescriptionString(inputs);
     }
 
     public override async void Activate(ScoreManager sm)

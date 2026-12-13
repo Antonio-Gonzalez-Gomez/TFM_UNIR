@@ -15,9 +15,10 @@ public class M_Bastion : ModifierBase
     public override string GetDescription()
     {
         List<string> inputs = new List<string>();
+        inputs.Add(TextUtils.BonusText(bonus));
         inputs.Add(TextUtils.AddColorTag(bonusInc.ToString(), TextUtils.Bonus));
         //<+40 bonus> al ganar la baza con esta carta en mano, incrementa en <40> cada vez consecutiva que se active
-        return TextUtils.BonusText(bonus) + ParseDescriptionString(inputs);
+        return ParseDescriptionString(inputs);
     }
 
     private void ResetMod()

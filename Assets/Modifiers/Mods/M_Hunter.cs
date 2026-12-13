@@ -14,9 +14,10 @@ public class M_Hunter : ModifierBase
     public override string GetDescription()
     {
         List<string> inputs = new List<string>();
+        inputs.Add(TextUtils.ValueText(valor));
         inputs.Add(TextUtils.AddColorTag(incValor.ToString(), TextUtils.Value));
         //<+1 valor> al ganar la baza con esta carta, incrementa en <1> cada vez que se active
-        return TextUtils.ValueText(valor) + ParseDescriptionString(inputs);
+        return ParseDescriptionString(inputs);
     }
 
     public override async void PuntuarCarta(ScoreManager sm, string posicion)

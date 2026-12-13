@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MD_Bastion
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: "Basti\xF3n"
-  descriptionString: <+40 bonus> al ganar la baza con esta carta en mano, incrementa en <40> cada vez consecutiva que se active
+  descriptionString: '{+40 bonus} al ganar la baza con esta carta en mano, incrementa en {40} cada vez consecutiva que se active'
   type: 1
   index: 7
   numParameters:
@@ -21,4 +21,3 @@ MonoBehaviour:
     value: 40
   - key: bonus
     value: 40
-  stringParameters: []

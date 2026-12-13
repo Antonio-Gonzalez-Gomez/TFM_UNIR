@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MD_Coinflip
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Cara o Cruz
-  descriptionString: <x2 al valor> al puntuar, pero con un <1/2 de probabilidad> de no puntuar la carta
+  descriptionString: '{x2 valor} al puntuar, pero con un {1/2 de probabilidad} de no puntuar la carta'
   type: 0
   index: 4
   numParameters:

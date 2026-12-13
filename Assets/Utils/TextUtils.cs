@@ -1,7 +1,7 @@
 public static class TextUtils
 {
     //Permite separar strings con texto insertados entre <>
-    public static string DescriptionRegex = "<[^>]*>";
+    public static string DescriptionRegex = "{[^}]*}";
     //Etiquetas de color para los TMP
     public static string Negro = "<color=#000000>";
     public static string End = "</color>";
@@ -36,7 +36,7 @@ public static class TextUtils
 
     public static string ValueMultText(int value)
     {
-        return Value + "x" + value.ToString() + " al valor" + End;
+        return Value + "x" + value.ToString() + " valor" + End;
     }
 
     public static string BonusText(int value)

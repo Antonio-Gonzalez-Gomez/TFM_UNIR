@@ -10,6 +10,9 @@ public class M_Alchemy : ModifierBase
         this.valueRate = new Fraction((int)so.numParameters["rateNum"], (int)so.numParameters["rateDen"]);
     }
 
+    //TODO: para hacer que la descripcion se adapte bien, hay que hacer que los puntos de la carta sean fijos entre rondas
+    //Y que los mods aumenten los puntos al ser añadidos a la carta (no al inicio de cada ronda)
+    //(no hay ningun mod con puntos variables de momento, en tal caso se sumarian/restarian conforme sea necesario)
     private void UpdateValue()
     {
         valor = Mathf.CeilToInt(ParentReference.puntos * valueRate.GetValue());
@@ -22,7 +25,7 @@ public class M_Alchemy : ModifierBase
         inputs.Add(valueRate.ToString());
         inputs.Add(TextUtils.AddColorTag("puntos", TextUtils.Points));
         inputs.Add(TextUtils.ValueText(valor));
-        //Convierte <1/4> de los <puntos> de esta carta en <+X valor> al puntuar
+        //Convierte {1/4} de los {puntos} de esta carta en {+X valor} al puntuar
         return ParseDescriptionString(inputs);
     }
 
@@ -35,7 +38,6 @@ public class M_Alchemy : ModifierBase
     {
         //Es necesario actualizar este valor ya que los puntos pueden variar al añadir o eliminar modificadores a la carta
         UpdateValue();
-        //TODO: revisar la descripcion, puede que al resetear los puntos de la carta se muestren valores no esperados
         ParentReference.puntos = 0;
     }
 

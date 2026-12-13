@@ -16,11 +16,12 @@ public class M_Fortune : ModifierBase
     public override string GetDescription()
     {
         List<string> inputs = new List<string>();
+        inputs.Add(TextUtils.ChanceText(prob.ToString()));
         inputs.Add(TextUtils.ValueText(valor));
         inputs.Add(TextUtils.PointsText(puntos));
         inputs.Add(TextUtils.BonusText(bonus));
         //<1/7 de probabilidad> de <+7 valor>, <+ 77 puntos> o <+ 777 bonus>
-        return TextUtils.ChanceText(prob.ToString()) + ParseDescriptionString(inputs);
+        return ParseDescriptionString(inputs);
     }
 
     public override async void Activate(ScoreManager sm)

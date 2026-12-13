@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MD_Fortune
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Fortuna
-  descriptionString: <1/7 de probabilidad> de <+7 valor>, <+ 77 puntos> o <+ 777 bonus>
+  descriptionString: '{1/7 de probabilidad} de {+7 valor}, {+ 77 puntos} o {+ 777 bonus}'
   type: 0
   index: 3
   numParameters:

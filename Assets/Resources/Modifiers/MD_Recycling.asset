@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Recycling
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Reciclaje
-  descriptionString: Al jugar como cante, esta carta cuenta como una de todos los palos
+  descriptionString: Elimina esta carta del mazo al ser descartada {5} veces
   type: 1
   index: 9
   numParameters:
   - key: counter
     value: 5
-  stringParameters: []

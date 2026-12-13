@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: MD_Dexterity
   m_EditorClassIdentifier: Assembly-CSharp::ModifierData
   modName: Destreza
-  descriptionString: <+ 3 valor>
+  descriptionString: '{+ 3 valor}'
   type: 0
   index: 1
   numParameters:
   - key: valor
     value: 3
-  stringParameters: []
