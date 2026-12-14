@@ -9,7 +9,7 @@ public class M_Switch : ModifierBase
     }
     public override bool ModificadorAplicable(CardInstance card)
     {
-        return card.cartaBase.Valor == Valor.Seis;
+        return card.cartaBase.Rango == Rangos.Seis;
     }
 
 
@@ -48,7 +48,7 @@ public class M_Switch : ModifierBase
 
         else
         {
-            return rival.CompararValorBase(ParentReference.cartaBase.Valor) == 1 ? 0 : 1;
+            return rival.CompararRangoBase(ParentReference.cartaBase.Rango) == 1 ? 0 : 1;
         }
     }
 

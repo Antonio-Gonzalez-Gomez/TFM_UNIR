@@ -129,24 +129,22 @@ public class DragCardSpot : MonoBehaviour
     }
 
     //As > 3 > Rey > Caballo...
-    private int CompararPorValor(CardInstance cardA, CardInstance cardB)
+    private int CompararPorRango(CardInstance cardA, CardInstance cardB)
     {
-        PuntuacionesCartas.cardWinOrder.TryGetValue(cardA.cartaBase.Valor, out int valorA);
-        PuntuacionesCartas.cardWinOrder.TryGetValue(cardB.cartaBase.Valor, out int valorB);
-        return valorA.CompareTo(valorB);
+        return cardA.cartaBase.Rango.winOrder.CompareTo(cardB.cartaBase.Rango.winOrder);
     }
-    //Probar con cartas duplicadas (mismo palo y valor) y añadir otras comparaciones si se ve necesario
-    private int CompararPorPaloYValor(CardInstance cardA, CardInstance cardB)
+    //Probar con cartas duplicadas (mismo palo y rango) y añadir otras comparaciones si se ve necesario
+    private int CompararPorPaloYRango(CardInstance cardA, CardInstance cardB)
     {
         int res = CompararPorPalo(cardA, cardB);
         if (res == 0)
-            res = CompararPorValor(cardA, cardB);
+            res = CompararPorRango(cardA, cardB);
         return res;
     }
 
-    private int CompararPorValorYPalo(CardInstance cardA, CardInstance cardB)
+    private int CompararPorRangoYPalo(CardInstance cardA, CardInstance cardB)
     {
-        int res = CompararPorValor(cardA, cardB);
+        int res = CompararPorRango(cardA, cardB);
         if (res == 0)
             res = CompararPorPalo(cardA, cardB);
         return res;
@@ -156,11 +154,11 @@ public class DragCardSpot : MonoBehaviour
     {
         if (porPalo)
         {
-            cardList.Sort(CompararPorPaloYValor);
+            cardList.Sort(CompararPorPaloYRango);
         }
         else
         {
-            cardList.Sort(CompararPorValorYPalo);
+            cardList.Sort(CompararPorRangoYPalo);
         }
         UpdateCardsPositions();
     }

@@ -107,10 +107,10 @@ public class ScoreUIController : MonoBehaviour
         //Si la baza se gana, se muestra la puntuacion bae
         scoreEquation.enabled = true;
         Cante canteActual = scoreManager.ActualizarCante();
-        handType.text = CanteDicts.text[canteActual];
+        handType.text = canteActual.nombre;
         scoreLeft.text = TextUtils.AddColorTag("0", TextUtils.Points); 
-        scoreMiddle.text = TextUtils.AddColorTag(CanteDicts.valores[canteActual].ToString(), TextUtils.Value);
-        scoreRight.text = TextUtils.AddColorTag(CanteDicts.bonus[canteActual].ToString(), TextUtils.Bonus);
+        scoreMiddle.text = TextUtils.AddColorTag(canteActual.valor.ToString(), TextUtils.Value);
+        scoreRight.text = TextUtils.AddColorTag(canteActual.bonus.ToString(), TextUtils.Bonus);
     }
 
 
@@ -133,7 +133,7 @@ public class ScoreUIController : MonoBehaviour
         scoreManager.manoSpot.SortCards(true);
     }
 
-    public void OrdenarPorValor()
+    public void OrdenarPorRango()
     {
         scoreManager.manoSpot.SortCards(false);
     }

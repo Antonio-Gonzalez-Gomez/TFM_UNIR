@@ -21,10 +21,10 @@ public class M_Solitude : ModifierBase
     {
         return card.cartaBase.EsCartaFigura();
     }
-    public override int CompararValorConOtroValor(Valor otroValor)
+    public override int CompararRangoConOtroRango(Rango otroValor)
     {
         //Siempre es distinta a las sotas, caballos y reyes, impidiendo que forme cantes
-        if (otroValor == Valor.Sota || otroValor == Valor.Caballo || otroValor == Valor.Rey) { return 1; }
+        if (otroValor == Rangos.Sota || otroValor == Rangos.Caballo || otroValor == Rangos.Rey) { return 1; }
 
         return -1;
     }

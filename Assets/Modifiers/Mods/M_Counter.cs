@@ -20,12 +20,12 @@ public class M_Counter : ModifierBase
 
     public override bool ModificadorAplicable(CardInstance card)
     {
-        return card.cartaBase.Valor == Valor.Dos || card.cartaBase.Valor == Valor.Cuatro;
+        return card.cartaBase.Rango == Rangos.Dos || card.cartaBase.Rango == Rangos.Cuatro;
     }
 
     public override int CompararContraCartaRival(CardInstance rival, Palo paloMuestra)
     {
-        if (rival.cartaBase.Valor == Valor.As || rival.cartaBase.Valor == Valor.Tres)
+        if (rival.cartaBase.Rango == Rangos.As || rival.cartaBase.Rango == Rangos.Tres)
         {
             contraActivada = true;
             //0 == ganar la baza

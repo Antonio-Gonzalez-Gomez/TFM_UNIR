@@ -35,7 +35,7 @@ public class ScoreManager : MonoBehaviour
         //TEMPORAL PARA PROBAR AUMENTOS
         //augmentSpot.AddAugment(new A_567Cantes());
         //augmentSpot.AddAugment(new A_PaloValor(Palo.Oros));
-        //augmentSpot.AddAugment(new A2_PaloValor(Palo.Espadas));
+        //augmentSpot.AddAugment(new A2_PaloValor(Palo.Oros));
         //augmentSpot.AddAugment(new A3_PaloValor(Palo.Copas));
     }
 
@@ -85,7 +85,7 @@ public class ScoreManager : MonoBehaviour
         else
         {
             //TODO: hacer algo en caso de empate? (== 0)
-            return playerCard.CompararValorBase(rivalCard.cartaBase.Valor) == 1;
+            return playerCard.CompararRangoBase(rivalCard.cartaBase.Rango) == 1;
         }
     }
 
@@ -121,9 +121,9 @@ public class ScoreManager : MonoBehaviour
         }
 
         //Se separan las cartas que pueden formar los cantes (sotas, caballos y reyes) para facilitar las comprobaciones
-        List<CardInstance> sotas = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Sota, this) == 0);
-        List<CardInstance> caballos = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Caballo, this) == 0);
-        List<CardInstance> reyes = canteSpot.cardList.FindAll(x => x.CompararValorConOtroValor(Valor.Rey, this) == 0);
+        List<CardInstance> sotas = canteSpot.cardList.FindAll(x => x.CompararRangoConOtroRango(Rangos.Sota, this) == 0);
+        List<CardInstance> caballos = canteSpot.cardList.FindAll(x => x.CompararRangoConOtroRango(Rangos.Caballo, this) == 0);
+        List<CardInstance> reyes = canteSpot.cardList.FindAll(x => x.CompararRangoConOtroRango(Rangos.Rey, this) == 0);
 
         int numSotas = sotas.Count;
         int numCaballos = caballos.Count;
@@ -135,7 +135,7 @@ public class ScoreManager : MonoBehaviour
         if (numSotas == 4 || numCaballos == 4 || numReyes == 4)
         {
             scoringCards.AddRange(canteSpot.cardList);
-            return Cante.Tute;
+            return Cantes.Tute;
         }
 
         //Socare y Socare real
@@ -172,7 +172,7 @@ public class ScoreManager : MonoBehaviour
                                 scoringCards.Add(sotaCante);
                                 scoringCards.Add(caballoCante);
                                 scoringCards.Add(reyCante);
-                                return Cante.SocareReal;
+                                return Cantes.SocareReal;
                             }
                         }
                     }
@@ -185,7 +185,7 @@ public class ScoreManager : MonoBehaviour
                 scoringCards.Add(sotaCante);
                 scoringCards.Add(caballoCante);
                 scoringCards.Add(reyCante);
-                return Cante.Socare;
+                return Cantes.Socare;
             }
         }
 
@@ -193,19 +193,19 @@ public class ScoreManager : MonoBehaviour
         if (numSotas == 3)
         {
             scoringCards.AddRange(sotas);
-            return Cante.TutePartido;
+            return Cantes.Semitute;
         }
 
         if (numCaballos == 3)
         {
             scoringCards.AddRange(caballos);
-            return Cante.TutePartido;
+            return Cantes.Semitute;
         }
 
         if (numReyes == 3)
         {
             scoringCards.AddRange(reyes);
-            return Cante.TutePartido;
+            return Cantes.Semitute;
         }
 
         //Las 20 y las 40
@@ -229,7 +229,7 @@ public class ScoreManager : MonoBehaviour
                         {
                             scoringCards.Add(caballoCante);
                             scoringCards.Add(reyCante);
-                            return Cante.LasCuarenta;
+                            return Cantes.Las40;
                         }
                     }
                 }
@@ -239,7 +239,7 @@ public class ScoreManager : MonoBehaviour
             {
                 scoringCards.Add(caballoCante);
                 scoringCards.Add(reyCante);
-                return Cante.LasVeinte;
+                return Cantes.Las20;
             }
         }
 
@@ -247,12 +247,12 @@ public class ScoreManager : MonoBehaviour
         if (numSotas == 2)
         {
             scoringCards.AddRange(sotas);
-            return Cante.Infanteria;
+            return Cantes.Infanteria;
         }
 
         //Si no hay otro cante posible
         //(añadir la carta mas alta como scoringCard?)
-        return Cante.Ninguno;
+        return Cantes.Ninguno;
     }
 
     //Los eventos no se pueden invocar fuera de esta clase (aunque sean publicos)
@@ -281,8 +281,8 @@ public class ScoreManager : MonoBehaviour
     {
         Cante cante = EvaluarCante();
         puntosJugada = 0;
-        CanteDicts.valores.TryGetValue(cante, out valorJugada);
-        CanteDicts.bonus.TryGetValue(cante, out bonusJugada);
+        valorJugada = cante.valor;
+        bonusJugada = cante.bonus;
 
         discardedCards = new List<CardInstance>(canteSpot.cardList);
         discardedCards.RemoveAll(x => scoringCards.Contains(x));

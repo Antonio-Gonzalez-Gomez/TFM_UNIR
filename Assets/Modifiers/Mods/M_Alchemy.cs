@@ -31,7 +31,7 @@ public class M_Alchemy : ModifierBase
 
     public override bool ModificadorAplicable(CardInstance card)
     {
-        return card.cartaBase.Valor == Valor.As || card.cartaBase.Valor == Valor.Tres;
+        return card.cartaBase.Rango == Rangos.As || card.cartaBase.Rango == Rangos.Tres;
     }
 
     public override void AntesDePuntuarCarta(ScoreManager sm, string posicion)

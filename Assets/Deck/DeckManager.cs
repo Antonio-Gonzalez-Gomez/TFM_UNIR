@@ -44,26 +44,23 @@ public class DeckManager : MonoBehaviour
     private List<CardInstance> InitDeck()
     {
         List<CardInstance> res = new List<CardInstance>();
-        //Se genera una baraja española (40 cartas, 10 de cada palo, 4 de cada valor)
+        //Se genera una baraja española (40 cartas, 10 de cada palo, 4 de cada rango)
         //Iterando sobre los enum definidos
         foreach (Palo palo in (Palo[]) Enum.GetValues(typeof(Palo)))
         {
-            foreach (Valor valor in (Valor[])Enum.GetValues(typeof(Valor)))
+            foreach (Rango rango in Rangos.Lista)
             {
-                //Las puntuaciones de las cartas se han hardcodeado en una clase aparte por mayor comodidad
-                //No son valores que sea previsible que se quieran modificar en un futuro
-                if(PuntuacionesCartas.cardPoints.TryGetValue(valor, out int puntos))
-                {
-                    //No se puede crear directamente un SO, hay que actualizar los valores a parte
-                    CardData data = ScriptableObject.CreateInstance<CardData>();
-                    data.Valor = valor;
-                    data.Palo = palo;
-                    data.Puntos = puntos;
-                    //El CardInstance debe instanciarse en escena (aunque permanezca en el mazo)
-                    CardInstance card = Instantiate(cardPrefab, mazoRobarSpot.transform.position + 2*Vector3.back, Quaternion.identity);
-                    card.InitCard(data);
-                    res.Add(card);
-                }
+                //No se puede crear directamente un SO, hay que actualizar los valores a parte
+                CardData data = ScriptableObject.CreateInstance<CardData>();
+                data.Rango = rango;
+                data.Palo = palo;
+                //Los puntos de la carta dependen inicialmente del rango asociado (As, Rey, etc.)
+                //Pero pueden cambiar posteriormente por modificadores
+                data.Puntos = rango.puntos;
+                //El CardInstance debe instanciarse en escena (aunque permanezca en el mazo)
+                CardInstance card = Instantiate(cardPrefab, mazoRobarSpot.transform.position + 2*Vector3.back, Quaternion.identity);
+                card.InitCard(data);
+                res.Add(card);
             }
         }
 
@@ -210,27 +207,27 @@ public class DeckManager : MonoBehaviour
                 break;
         }
 
-        switch (card.cartaBase.Valor)
+        switch (card.cartaBase.Rango.nombre)
         {
-            case Valor.As:
-            case Valor.Tres:
+            case "As":
+            case "3":
                 card.AddModifier(modManager.CreateModifier<M_Alchemy>());
                 break;
 
-            case Valor.Dos:
-            case Valor.Cuatro:
+            case "2":
+            case "4":
                 card.AddModifier(modManager.CreateModifier<M_Counter>());
                 break;
 
-            case Valor.Cinco:
+            case "5":
                 card.AddModifier(modManager.CreateModifier<M_Mirror>());
                 break;
 
-            case Valor.Seis:
+            case "6":
                 card.AddModifier(modManager.CreateModifier<M_Switch>());
                 break;
 
-            case Valor.Siete:
+            case "7":
                 card.AddModifier(modManager.CreateModifier<M_Relief>());
                 break;
 

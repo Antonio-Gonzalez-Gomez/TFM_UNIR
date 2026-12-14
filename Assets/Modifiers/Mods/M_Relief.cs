@@ -10,7 +10,7 @@ public class M_Relief : ModifierBase
     }
     public override bool ModificadorAplicable(CardInstance card)
     {
-        return card.cartaBase.Valor == Valor.Siete;
+        return card.cartaBase.Rango == Rangos.Siete;
     }
 
     public override async Task EfectoCartaDescartada(ScoreManager sm)

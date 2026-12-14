@@ -3,19 +3,19 @@ using UnityEngine;
 [CreateAssetMenu]
 public class CardData : ScriptableObject
 {
-    public Valor Valor { get; set; }
+    public Rango Rango { get; set; }
     public Palo Palo { get; set; }
     public int Puntos { get; set; }
 
     public bool EsCartaFigura()
     {
-        return Valor == Valor.Sota || Valor == Valor.Caballo || Valor == Valor.Rey;
+        return Rango == Rangos.Sota || Rango == Rangos.Caballo || Rango == Rangos.Rey;
     }
 
     public string StringNombre()
     {
         //As de Oros
-        return Valor + " de " + Palo;
+        return Rango + " de " + Palo;
     }
 
     public string StringPuntos()

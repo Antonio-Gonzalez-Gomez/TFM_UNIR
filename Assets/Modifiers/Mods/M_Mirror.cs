@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class M_Mirror : ModifierBase
 {
-    Valor valorOrigen;
+    Rango valorOrigen;
     Palo paloOrigen;
     public M_Mirror(ModifierData so) : base(so)
     {
@@ -13,19 +13,19 @@ public class M_Mirror : ModifierBase
 
     public override bool ModificadorAplicable(CardInstance card)
     {
-        return card.cartaBase.Valor == Valor.Cinco;
+        return card.cartaBase.Rango == Rangos.Cinco;
     }
 
     public override void AntesDeEvaluarCante(ScoreManager sm)
     {
-        valorOrigen = ParentReference.cartaBase.Valor;
+        valorOrigen = ParentReference.cartaBase.Rango;
         paloOrigen = ParentReference.cartaBase.Palo;
         int currentCardIndex = sm.canteSpot.cardList.IndexOf(ParentReference);
         //Si hay carta a la izquierda, se copia su palo/valor
         if (currentCardIndex != 0)
         {
             CardData leftCard = sm.canteSpot.cardList[--currentCardIndex].cartaBase;
-            ParentReference.TransformCard(leftCard.Valor, leftCard.Palo);
+            ParentReference.TransformCard(leftCard.Rango, leftCard.Palo);
         }
 
     }

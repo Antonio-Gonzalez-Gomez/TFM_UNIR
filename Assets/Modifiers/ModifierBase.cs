@@ -31,11 +31,9 @@ public abstract class ModifierBase
         var valueRegex = new Regex(TextUtils.DescriptionRegex);
         foreach (string value in inputValues)
         {
-            Debug.Log(value);
-            Debug.Log(res);
+            //Reemplaza solo la primera ocurrencia, dejando las demás para posteriores valores de la lista
             res = valueRegex.Replace(res, value, 1);
         }
-        Debug.Log(res);
         return res;
     }
 
@@ -63,7 +61,7 @@ public abstract class ModifierBase
     }
 
 
-    public virtual int CompararValorConOtroValor(Valor otroValor)
+    public virtual int CompararRangoConOtroRango(Rango otroRango)
     {
         //-1 indica que la función no está definida
         return -1;

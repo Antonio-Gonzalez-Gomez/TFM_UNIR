@@ -20,7 +20,7 @@ public class CardInstance : MonoBehaviour
     private SpriteRenderer gammaModSprite;
     //Indice del sprite con el reverso de las cartas
     private const int reversoIndex = 41;
-    //Estos valores son dinámicos (se espera que los modificadores/aumentos los modifiquen)
+    //Estos valores son dinámicos (se espera que los modificadores/aumentos los modifiquen):
     //Número de veces que la carta es puntuada
     public int replay = 1;
     //Puntos de la carta
@@ -55,7 +55,7 @@ public class CardInstance : MonoBehaviour
     {
         //Al convertir los datos de la carta a int, se obtiene la ordenacion del enum
         //Oros -> 0, Copas -> 1, As -> 0, Sota -> 7, etc
-        int spriteIndex = (int)cartaBase.Palo * 10 + (int)cartaBase.Valor;
+        int spriteIndex = (int)cartaBase.Palo * 10 + Rangos.Lista.IndexOf(cartaBase.Rango);
         spriteRenderer.sprite = SpriteSelector.GetSpriteByIndex(spriteIndex);
 
         //Se actualizan los sprites de los modificadores
@@ -113,14 +113,14 @@ public class CardInstance : MonoBehaviour
         //Se actualizan los sprites de la carta
         UpdateSprite();
     }
-    //Funcion que cambia el palo/valor de esta carta pero no sus modificadores
-    public void TransformCard(Valor newValor, Palo newPalo)
+    //Funcion que cambia el palo/rango de esta carta pero no sus modificadores
+    public void TransformCard(Rango newRango, Palo newPalo)
     {
-        //Se actualizan los puntos para tener en cuenta el nuevo valor de la carta
+        //Se actualizan los puntos para tener en cuenta el nuevo rango de la carta
         this.puntos -= cartaBase.Puntos;
 
-        int puntosBase = PuntuacionesCartas.cardPoints[newValor];
-        cartaBase.Valor = newValor;
+        int puntosBase = newRango.puntos;
+        cartaBase.Rango = newRango;
         cartaBase.Palo = newPalo;
         cartaBase.Puntos = puntosBase;
 
@@ -149,7 +149,7 @@ public class CardInstance : MonoBehaviour
     //De momento, este metodo solo se usa en la evaluacion del cante
     public bool CompararPaloConCarta(CardInstance otraCarta)
     {
-        //Se usa un int para comprobar si algun mod modifica el valor
+        //Se usa un int para comprobar si algun mod modifica el resultado
         int result = -1;
 
         //Solo los mods beta (M_Polivalence) afectan al palo en este caso
@@ -175,7 +175,7 @@ public class CardInstance : MonoBehaviour
     //Para inyectar dependencias con modificadores/aumentos
     public bool CompararPaloConOtroPalo(Palo otroPalo, bool evaluaCante, ScoreManager sm)
     {
-        //Se usa un int para comprobar si algun mod modifica el valor
+        //Se usa un int para comprobar si algun mod modifica el resultado
         int result = -1;
 
         //Solo los mods beta (M_Polivalence) afectan al palo en este caso
@@ -203,15 +203,14 @@ public class CardInstance : MonoBehaviour
         return result == 0 ? true : false;
     }
 
-    //Método base que compara y devuelve un entero en función del valor de ambas
-    //0: el valor de ambas es equivalente
+    //Método base que compara y devuelve un entero en función del rango de ambas
+    //0: el rango de ambas es equivalente
     //1: esta carta es superior
     //2: la otra carta es superior
-    public int CompararValorBase(Valor otroValor)
+    public int CompararRangoBase(Rango otroRango)
     {
-        //Este diccionario ordena las cartas en funcion de su poder (As = 1, 3 = 2, Rey = 3, etc)
-        PuntuacionesCartas.cardWinOrder.TryGetValue(this.cartaBase.Valor, out int playerOrder);
-        PuntuacionesCartas.cardWinOrder.TryGetValue(otroValor, out int rivalOrder);
+        int playerOrder = this.cartaBase.Rango.winOrder;
+        int rivalOrder = otroRango.winOrder;
         if (playerOrder == rivalOrder)
         {
             return 0;
@@ -222,31 +221,31 @@ public class CardInstance : MonoBehaviour
             return 1;
     }
 
-    /// En caso de que haya modificadores de distintos tipo que afecten al valor de la carta,
-    /// seria posible recorrer la lista y buscar la primera ocurrencia de valor distinto a -1.
+    /// En caso de que haya modificadores de distintos tipo que afecten al rango de la carta,
+    /// seria posible recorrer la lista y buscar la primera ocurrencia de rango distinto a -1.
     /// Esto daría prioridad a los modificadores Alpha (o los Gamma si se recorre al revés) sobre dichos efectos.
-    /// Intentar que varios modificadores afecten al valor de forma simultánea es posible pero
+    /// Intentar que varios modificadores afecten al rango de forma simultánea es posible pero
     /// requeriría refactorizar todo al respecto para que los modificadores no se fijen en la carta base.
 
-    public int CompararValorConOtroValor(Valor otroValor, ScoreManager sm)
+    public int CompararRangoConOtroRango(Rango otroRango, ScoreManager sm)
     {
         int result = -1;
 
-        //Solo los modificadores alpha (M_Solitude) afectan al valor en este caso
+        //Solo los modificadores alpha (M_Solitude) afectan al rango en este caso
         ModifierBase alphaMod = GetMod(ModifierType.Alpha);
         if (alphaMod != null)
-            result = alphaMod.CompararValorConOtroValor(otroValor);
+            result = alphaMod.CompararRangoConOtroRango(otroRango);
 
         foreach (AugmentInstance ai in sm.augmentSpot.augmentList)
         {
             AugmentData aug = ai.data;
-            result = aug.CompararValorConOtroValor(this, otroValor, sm);
+            result = aug.CompararRangoConOtroRango(this, otroRango, sm);
             if (result != -1) { break; }
         }
 
-        //Si sigue valiendo -1, entonces el ni el mod ni los aumentos modifican el valor
+        //Si sigue valiendo -1, entonces el ni el mod ni los aumentos modifican el resultado
         if (result == -1)
-            result = this.CompararValorBase(otroValor);
+            result = this.CompararRangoBase(otroRango);
 
         return result;
     }
